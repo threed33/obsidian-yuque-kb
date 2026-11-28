@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-yuque-kb",
+  "name": "Yuque Knowledge Base",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Yuque-style local-first knowledge base manager with isolated sidebar spaces, doc-as-folder hierarchy, pure groups, manual ordering, and .lakebook import.",
+  "author": "Endur",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-vault/
+main.js
+styles.css
+*.log
+.DS_Store

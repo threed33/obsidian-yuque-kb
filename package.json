@@ -1,0 +1,32 @@
+{
+  "name": "obsidian-yuque-kb",
+  "version": "1.0.0",
+  "description": "Yuque-style local-first knowledge base manager for Obsidian with isolated sidebar spaces, doc-as-folder hierarchy, pure groups, and drag-and-drop manual ordering.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc -noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "version": "node version-bump.mjs",
+    "package": "npm run typecheck && npm run test && npm run build && node scripts/package-release.mjs",
+    "deploy": "node scripts/deploy-vault.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "knowledge-base",
+    "yuque"
+  ],
+  "author": "Endur",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "builtin-modules": "^5.0.0",
+    "esbuild": "^0.25.5",
+    "obsidian": "latest",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
