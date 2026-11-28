@@ -3,13 +3,6 @@ import { normalizeSlashes } from "./path-utils";
 const textDecoder = new TextDecoder("utf-8");
 const textEncoder = new TextEncoder();
 
-interface CompressionStreamCtor {
-  new (format: "gzip"): {
-    readable: ReadableStream<Uint8Array>;
-    writable: WritableStream<Uint8Array>;
-  };
-}
-
 export function isGzipBuffer(bytes: Uint8Array): boolean {
   return bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
 }
@@ -18,15 +11,13 @@ export function isGzipBuffer(bytes: Uint8Array): boolean {
  * Decompress gzip bytes using Web Streams `DecompressionStream` (mobile & desktop compatible).
  */
 export async function decompressGzip(bytes: Uint8Array): Promise<Uint8Array> {
-  const DecompCtor = (globalThis as unknown as { DecompressionStream?: CompressionStreamCtor })
-    .DecompressionStream;
-  if (!DecompCtor) {
+  if (typeof DecompressionStream === "undefined") {
     throw new Error("当前运行环境不支持 DecompressionStream，无法解压 gzip 归档");
   }
 
-  const ds = new DecompCtor("gzip");
+  const ds = new DecompressionStream("gzip");
   const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  const stream = new Blob([ab]).stream().pipeThrough(ds as unknown as TransformStream<Uint8Array, Uint8Array>);
+  const stream = new Blob([ab]).stream().pipeThrough(ds);
   const outBuf = await new Response(stream).arrayBuffer();
   return new Uint8Array(outBuf);
 }

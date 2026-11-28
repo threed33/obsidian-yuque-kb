@@ -102,7 +102,7 @@ export class KBRegistryService {
         }
       }
     } catch (err) {
-      console.warn(`[obsidian-yuque-kb] Failed to parse manifest at ${metaPath}:`, err);
+      console.warn(`[yuque-kb] Failed to parse manifest at ${metaPath}:`, err);
     }
     return this.createDefaultManifest(reg.id, reg.rootPath);
   }

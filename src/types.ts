@@ -52,7 +52,7 @@ export interface PluginSettings {
 export const DEFAULT_SETTINGS: PluginSettings = {
   knowledgeBases: [],
   activeKBId: null,
-  ignoredFolders: ["assets", "attachments", "_assets", ".obsidian", ".trash"],
+  ignoredFolders: ["assets", "attachments", "_assets", ".trash"],
   autoDemoteEmptyParent: true,
   autoRevealActiveFile: true,
   hideMetaFileInExplorer: true,

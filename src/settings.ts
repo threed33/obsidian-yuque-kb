@@ -14,8 +14,6 @@ export class YuqueKBSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: "Yuque Knowledge Base 设置" });
-
     new Setting(containerEl)
       .setName("知识库管理")
       .setDesc("将 Vault 内的文件夹组织成独立隔离的语雀式知识库")
@@ -123,29 +121,28 @@ export class YuqueKBSettingTab extends PluginSettingTab {
           })
         );
 
-        setting.addButton((btn) =>
-          btn
-            .setButtonText("移除")
-            .setWarning()
-            .onClick(() => {
-              new ConfirmModal(
-                this.app,
-                "移除知识库关联",
-                `确定移除「${snap.manifest.title}」吗？（不会删除硬盘上的文件）`,
-                "移除",
-                async () => {
-                  await this.plugin.registry.unregisterKB(snap.manifest.id);
-                  await this.plugin.store.refreshAll();
-                  new Notice("已移除知识库关联");
-                  this.display();
-                }
-              ).open();
-            })
-        );
+        setting.addButton((btn) => {
+          btn.setButtonText("移除");
+          btn.buttonEl.addClass("mod-warning");
+          btn.onClick(() => {
+            new ConfirmModal(
+              this.app,
+              "移除知识库关联",
+              `确定移除「${snap.manifest.title}」吗？（不会删除硬盘上的文件）`,
+              "移除",
+              async () => {
+                await this.plugin.registry.unregisterKB(snap.manifest.id);
+                await this.plugin.store.refreshAll();
+                new Notice("已移除知识库关联");
+                this.display();
+              }
+            ).open();
+          });
+        });
       }
     }
 
-    containerEl.createEl("h3", { text: "目录树与同步行为" });
+    new Setting(containerEl).setName("目录树与同步行为").setHeading();
 
     new Setting(containerEl)
       .setName("自动定位当前打开的文档")
@@ -223,7 +220,7 @@ export class YuqueKBSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl("h3", { text: "阅读体验与导航" });
+    new Setting(containerEl).setName("阅读体验与导航").setHeading();
 
     new Setting(containerEl)
       .setName("显示文档顶部面包屑导航")

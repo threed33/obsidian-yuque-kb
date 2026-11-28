@@ -1,95 +1,99 @@
-# Yuque Knowledge Base (`obsidian-yuque-kb`)
+# Yuque Knowledge Base
 
-面向 Obsidian 的语雀风格 **Local-First（本地优先）** 结构化知识库插件：把 Vault 内的普通文件夹变成独立隔离、可无限嵌套、支持手动排序与离线导入的知识库空间，同时保持 100% 标准 Markdown 文件，即使卸载插件也能无损阅读与同步。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-## 核心设计理念
+Turn folders in your Obsidian vault into **local-first, Yuque-style structured knowledge bases**—with isolated per-book sidebars, unlimited doc-as-folder nesting, pure grouping folders, drag-and-drop manual ordering, and offline `.lakebook` import.
 
-- **同类合并存储（Inside-Folder）**：父文档与其子文档按 `父文档/父文档.md` + `父文档/子文档.md` 组织；没有同名的文件夹自动识别为「纯分组」。目录结构清晰、零碎片文件、支持无限嵌套。
-- **可同步元数据（`_kb.json`）**：每个知识库根目录保存一份非隐藏文件 `_kb.json`，用于记录知识库标题、图标、封面和同级手动排序；避免点文件（`.kb.json`）被 Obsidian Sync 默认忽略的问题。
-- **跨平台零 Node 依赖（`isDesktopOnly: false`）**：纯 TypeScript + Obsidian 原生 API + Web Streams，不含任何 Node.js 内置运行时依赖（`fs`/`path`/`zlib`），桌面端与移动端均可运行。
-- **独立附件体系**：支持将粘贴/拖入或语雀导出的图片自动收拢到当前知识库专属的 `assets/` 目录，并在原生文件浏览器中按需隐藏 `_kb.json` 与附件目录，让左侧树始终保持清爽。
+Every note stays 100% standard Markdown on disk, so your vault remains clean, portable, and readable even without the plugin.
 
-## 主要功能
+## Key Features
 
-1. **知识库隔离空间与单库侧边栏**
-   - 左侧知识库侧边栏一次仅聚焦一个知识库（支持顶部下拉快速切换），告别大 Vault 文件树混杂。
-   - **单击打开 & 自动展开**：单击叶子文档或父文档即可打开正文，父文档同时自动展开/收起下级子文档；支持完整的右键菜单（新建子文档/子分组、重命名、移动、删除、打开知识库首页等）。
-2. **知识库书架（Shelf）与知识库首页（Home）**
-   - **书架视图**：统一管理多个知识库（卡片封面、图标、统计信息、新建、注册已有文件夹、编辑、跳转首页）。
-   - **首页架构管理视图**：集展示与大库结构整理于一体，支持「目录树」与「章节卡片」双视图切换、最近更新卡片、悬停快捷操作（上移 / 下移 / 移动到指定父节点 / 新建子节点 / 更多菜单）以及右键菜单。
-3. **直观排序、快速移动与撤销**
-   - **三区拖拽排序**：支持拖至目标节点上方（同级排序）、内部（归为子节点，叶子文档自动升级为 `Parent/Parent.md`）或下方。
-   - **大库快速移动**：右键或快捷键打开模糊搜索弹窗「移动到指定父节点...」，一键跨深层目录迁移。
-   - **批量选择与操作撤销栈**：侧边栏多选批量移动/删除；内置最近 30 步可逆操作栈，支持撤销文档移动、升/降级与重排。
-4. **语雀 `.lakebook` 离线包导入与图片本地化**
-   - 原生解析 `.lakebook`（基于 Web `DecompressionStream` + USTAR/PAX tar 读取器与 Obsidian `htmlToMarkdown`），完整还原多级目录与 `orderMap`。
-   - **离线图片本地化**：导入时可选（或对任意已有知识库一键触发）并发下载远程图片至本库 `assets/`，自动重写为相对路径，断网亦可离线查看。
-   - **孤立图片清理**：扫描当前知识库 `assets/` 中未被任何文档或封面引用的冗余图片并移入系统回收站。
-5. **动态子目录块 (`kb-toc`) 与可选阅读导航**
-   - 在文档中插入 ```` ```kb-toc ```` 代码块，实时渲染当前文档或指定路径下的子文档列表/卡片视图。
-   - 可选顶部面包屑导航与底部「上一篇 / 下一篇」翻页导航（默认关闭，以兼容顶部编辑增强栏插件，可在插件设置中随时开启）。
+- **Isolated Knowledge Base Spaces**: Focus on one knowledge base at a time in a dedicated sidebar with instant switching, single-click navigation (opening parent docs also expands their children), search filtering, and full context menus.
+- **Doc-as-Folder Hierarchy & Pure Groups**:
+  - Uses an **Inside-Folder** layout (`Parent/Parent.md` + `Parent/Child.md`) so any document can hold nested child documents infinitely deep without cluttering sibling directories.
+  - Folders without a same-name Markdown file are automatically treated as **pure groups**, and you can convert between groups and documents anytime.
+- **Manual Ordering, Drag-and-Drop & Undo**:
+  - 3-zone drag-and-drop (`before`, `inside`, `after`) automatically promotes leaf notes to parent folders and optionally demotes empty parent folders back to single files.
+  - Built-in **Move to Parent** fuzzy modal, sibling move up/down actions, multi-select batch operations, and a reversible 30-step undo stack.
+- **Book Shelf & Knowledge Base Home**:
+  - Manage all knowledge bases from a visual **Shelf** view with custom covers, icons, pinning, and stats.
+  - Use the **Knowledge Base Home** view as a full architecture workbench with tree/card switching, recent updates, hover quick actions, drag-and-drop reordering, and unified context menus.
+- **Yuque `.lakebook` Offline Import & Image Localization**:
+  - Import exported `.lakebook` archives directly inside Obsidian (desktop & mobile) while preserving multi-level hierarchy and custom ordering.
+  - Optionally download remote images referenced in imported or existing knowledge bases into each book's dedicated `assets/` folder with relative links for full offline viewing.
+- **Per-Book Asset Lifecycle**:
+  - Automatically archive pasted or dropped images into the active knowledge base's `assets/` folder.
+  - Scan and clean up orphaned images in `assets/` using Obsidian's trash settings.
+  - Optionally hide `_kb.json` and `assets/` in Obsidian's native File Explorer.
+- **Dynamic `kb-toc` Blocks & Optional Reading Navigation**:
+  - Embed live child table-of-contents blocks (`list` or `cards` view) inside any document.
+  - Optional top breadcrumb bar and bottom previous/next navigation (off by default; enable in Settings).
 
-### `kb-toc` 代码块参数示例
+## Storage Format
+
+Each knowledge base is a normal folder in your vault containing standard `.md` files plus a small, non-hidden `_kb.json` manifest (so it syncs seamlessly with Obsidian Sync and Git):
+
+```text
+KnowledgeBases/
+└── Engineering-Handbook/
+    ├── _kb.json                 # Title, icon, cover, custom sibling ordering
+    ├── assets/                  # Images belonging to this knowledge base
+    ├── Getting-Started/
+    │   ├── Getting-Started.md   # Parent document (Inside-Folder)
+    │   └── Installation.md      # Child document
+    └── Architecture/            # Pure group (no Architecture.md)
+        └── State-Management.md
+```
+
+## Dynamic Table of Contents (`kb-toc`)
+
+Insert a `kb-toc` (or `yuque-toc`) code block in any knowledge base note to render live child navigation:
 
 ````markdown
 ```kb-toc
 view: cards        # list | cards
-depth: 2           # 展示层级深度
-showGroups: true   # 是否包含纯分组
-target: 核心架构    # 可选：指定相对路径；留空默认为当前文档子节点
-title: 本章导航     # 可选：自定义标题
+depth: 2           # Max nesting depth
+showGroups: true   # Include pure groups
+target: Guides     # Optional relative path inside the KB (defaults to current doc)
+title: Contents    # Optional custom heading
 ```
 ````
 
-## 安装与部署
+## Installation
 
-### 方式一：一键部署到本地 Obsidian Vault（推荐本地开发/自用）
+### From Obsidian Community Plugins (Once Listed)
+
+1. Open **Settings → Community plugins → Browse**.
+2. Search for **Yuque Knowledge Base**.
+3. Click **Install**, then **Enable**.
+
+### Via BRAT
+
+1. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin.
+2. Add this repository URL: `https://github.com/threed33/obsidian-yuque-kb`.
+3. Enable **Yuque Knowledge Base** in **Settings → Community plugins**.
+
+### Manual Installation
+
+1. Download `main.js`, `manifest.json`, and `styles.css` (or `yuque-kb-<version>.zip`) from the [latest GitHub Release](https://github.com/threed33/obsidian-yuque-kb/releases/latest).
+2. Place `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/yuque-kb/`.
+3. Reload Obsidian and enable **Yuque Knowledge Base** under **Settings → Community plugins**.
+
+## Network Use & Privacy
+
+- **Local-first & offline by default**: All knowledge base management, tree indexing, `.lakebook` extraction, and asset auditing run locally on your device with zero telemetry, no account requirement, and no paywall.
+- **Optional remote image downloads**: Network requests (via Obsidian's `requestUrl`) are **only** triggered when you explicitly enable image localization during `.lakebook` import or run the **"Download remote images in current knowledge base to local assets"** command. In those cases, the plugin fetches only the external image URLs already present inside your own Markdown documents so they can be stored locally in `<KB>/assets/`.
+- **Mobile compatible**: Built with zero Node.js runtime dependencies (`isDesktopOnly: false`), compatible with both desktop and mobile Obsidian.
+
+## Development
 
 ```bash
 npm install
+npm run typecheck
+npm run test
 npm run build
-npm run deploy -- "D:\你的Vault路径"
 ```
-
-该命令只会复制 `main.js`、`manifest.json`、`styles.css` 到 `<Vault>/.obsidian/plugins/obsidian-yuque-kb/`，不会覆盖你已有的 `data.json` 配置。之后在 Obsidian **设置 → 第三方插件** 中重新加载并启用 **Yuque Knowledge Base** 即可。
-
-### 方式二：使用离线打包产物手动安装
-
-运行完整校验与打包命令：
-
-```bash
-npm run package
-```
-
-生成的 ZIP 包位于 `dist/obsidian-yuque-kb-1.0.0.zip`，解压后将 `obsidian-yuque-kb` 文件夹放入 `<Vault>/.obsidian/plugins/` 目录即可。
-
-### 方式三：通过 GitHub Releases / BRAT 安装
-
-1. 从本仓库 GitHub Releases 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<Vault>/.obsidian/plugins/obsidian-yuque-kb/`（或直接下载 `obsidian-yuque-kb-<version>.zip` 解压）。
-2. 如使用 [BRAT](https://github.com/TfTHacker/obsidian42-brat)，添加本仓库地址即可自动跟踪发布版本。
-
-## 本地开发与发布规范
-
-### 常用命令
-
-| 命令 | 说明 |
-| --- | --- |
-| `npm run dev` | 监听源码变动并自动构建同步到 `test-vault`（或环境变量 `OBSIDIAN_PLUGIN_DIR`） |
-| `npm run typecheck` | 运行 TypeScript 严格类型检查 (`tsc -noEmit`) |
-| `npm run test` | 运行全部 Vitest 单元测试与集成测试 |
-| `npm run build` | 类型检查 + 生产压缩构建 (`main.js` + `styles.css`) |
-| `npm run package` | 全量检查、测试、构建，验证零 Node 内置依赖并产出 `dist/` 发布包 |
-| `npm run deploy -- "<VaultPath>"` | 部署构建产物到指定本地 Obsidian Vault |
-
-### 版本发布规范（GitHub Releases）
-
-- 仓库内置 [release.yml](.github/workflows/release.yml)：推送不带 `v` 前缀的语义化标签（例如 `1.0.0`，与 `manifest.json` 的 `version` 完全一致）时，会自动完成校验、测试、构建并上传 `main.js`、`manifest.json`、`styles.css` 与离线 zip 包到 GitHub Release。
-- 版本号递增可使用标准 npm 命令同步更新 `package.json`、`manifest.json` 与 `versions.json`：
-  ```bash
-  npm version 1.0.1
-  ```
-- 注：若后续计划正式提交至 **Obsidian 官方社区插件市场**，请按官方审核规范将 `manifest.json` 中的 `id` 调整为不带 `obsidian-` 前缀的唯一标识（例如 `yuque-knowledge-base`）。
 
 ## License
 
-[MIT](LICENSE) © 2026 Endur
+[MIT](LICENSE) © 2026 [threed33](https://github.com/threed33)

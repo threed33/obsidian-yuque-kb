@@ -38,7 +38,7 @@ export class KBStateStore {
       try {
         listener();
       } catch (err) {
-        console.error("[obsidian-yuque-kb] Listener error:", err);
+        console.error("[yuque-kb] Listener error:", err);
       }
     }
   }
@@ -177,7 +177,9 @@ export class KBStateStore {
     }
 
     const ignored = new Set(
-      this.registry.settings.ignoredFolders.map((s) => s.toLowerCase())
+      [...this.registry.settings.ignoredFolders, this.app.vault.configDir].map((s) =>
+        s.toLowerCase()
+      )
     );
     const metaLower = this.registry.settings.metaFileName.toLowerCase();
     const entries: VaultEntry[] = [];
@@ -224,7 +226,7 @@ export class KBStateStore {
     const manifest = await this.registry.readManifest(reg);
     const entries = this.collectVaultEntries(reg.rootPath);
     const snapshot = buildKBTree(reg, entries, manifest, {
-      ignoredFolders: this.registry.settings.ignoredFolders,
+      ignoredFolders: [...this.registry.settings.ignoredFolders, this.app.vault.configDir],
       metaFileName: this.registry.settings.metaFileName,
       newFilePosition: this.registry.settings.newFilePosition
     });
@@ -245,7 +247,7 @@ export class KBStateStore {
       const manifest = await this.registry.readManifest(reg);
       const entries = this.collectVaultEntries(reg.rootPath);
       const snapshot = buildKBTree(reg, entries, manifest, {
-        ignoredFolders: this.registry.settings.ignoredFolders,
+        ignoredFolders: [...this.registry.settings.ignoredFolders, this.app.vault.configDir],
         metaFileName: this.registry.settings.metaFileName,
         newFilePosition: this.registry.settings.newFilePosition
       });

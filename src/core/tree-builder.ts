@@ -66,7 +66,7 @@ export function buildKBTree(
 ): KBSnapshot {
   const normRoot = normalizeSlashes(registration.rootPath);
   const ignoredSet = new Set(
-    (options.ignoredFolders ?? ["assets", "attachments", "_assets", ".obsidian", ".trash"]).map((s) =>
+    (options.ignoredFolders ?? ["assets", "attachments", "_assets", ".trash"]).map((s) =>
       s.toLowerCase()
     )
   );

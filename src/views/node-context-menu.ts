@@ -143,8 +143,8 @@ export function openKBNodeContextMenu(
         .setTitle("移动到其他知识库...")
         .setIcon("arrow-right-left")
         .onClick(() => {
-          new TargetKBSuggestModal(plugin.app, otherKBs, async (targetKbId) => {
-            await plugin.operations.moveNodeToAnotherKB(kbId, node.key, targetKbId);
+          new TargetKBSuggestModal(plugin.app, otherKBs, (targetKbId) => {
+            void plugin.operations.moveNodeToAnotherKB(kbId, node.key, targetKbId);
           }).open();
         })
     );

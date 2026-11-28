@@ -41,7 +41,7 @@ export class LakebookImporterService {
     const tarBytes = isGzipBuffer(rawBytes) ? await decompressGzip(rawBytes) : rawBytes;
     const entries = extractTarEntries(tarBytes);
     return parseLakebookArchive(entries, {
-      parseYaml: (yaml) => parseYaml(yaml),
+      parseYaml: (yaml): unknown => parseYaml(yaml),
       htmlToMarkdown: (html) => htmlToMarkdown(html),
       fallbackTitle: deriveTitleFromFileName(fileName)
     });

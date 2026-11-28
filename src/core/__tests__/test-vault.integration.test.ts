@@ -19,15 +19,11 @@ function walkDir(vaultRoot: string, currentDir: string, entries: VaultEntry[]): 
   }
 }
 
-const localDataPath = path.resolve(
-  process.cwd(),
-  "test-vault",
-  ".obsidian",
-  "plugins",
-  "obsidian-yuque-kb",
-  "data.json"
-);
-const hasTestVault = fs.existsSync(localDataPath);
+const localDataPath = [
+  path.resolve(process.cwd(), "test-vault", ".obsidian", "plugins", "yuque-kb", "data.json"),
+  path.resolve(process.cwd(), "test-vault", ".obsidian", "plugins", "obsidian-yuque-kb", "data.json")
+].find((p) => fs.existsSync(p));
+const hasTestVault = Boolean(localDataPath);
 
 describe("test-vault integration", () => {
   it("builds Inside-Folder & pure-group trees cleanly without a local test-vault", () => {
@@ -83,7 +79,7 @@ describe("test-vault integration", () => {
 
   it.skipIf(!hasTestVault)("parses test-vault KnowledgeBases and preserves custom ordering", () => {
     const vaultRoot = path.resolve(process.cwd(), "test-vault");
-    const settings = JSON.parse(fs.readFileSync(localDataPath, "utf8")) as PluginSettings;
+    const settings = JSON.parse(fs.readFileSync(localDataPath!, "utf8")) as PluginSettings;
     expect(settings.knowledgeBases.length).toBeGreaterThanOrEqual(2);
 
     const allEntries: VaultEntry[] = [];

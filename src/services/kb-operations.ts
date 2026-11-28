@@ -401,7 +401,7 @@ export class KBTreeOperations {
     // Re-fetch folder after rename and remove if empty
     const refreshed = this.app.vault.getAbstractFileByPath(folderPath);
     if (refreshed instanceof TFolder && refreshed.children.length === 0) {
-      await this.app.vault.delete(refreshed);
+      await this.app.fileManager.trashFile(refreshed);
     }
     return {
       demotedFrom: fromPath,
@@ -563,7 +563,7 @@ export class KBTreeOperations {
       for (const folderPath of record.cleanupEmptyFolders) {
         const folder = this.app.vault.getAbstractFileByPath(normalizePath(folderPath));
         if (folder instanceof TFolder && folder.children.length === 0) {
-          await this.app.vault.delete(folder);
+          await this.app.fileManager.trashFile(folder);
         }
       }
 

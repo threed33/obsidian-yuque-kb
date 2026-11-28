@@ -127,10 +127,12 @@ export class TocBlockRenderChild extends MarkdownRenderChild {
         }
       });
     } else {
-      item.addEventListener("click", async () => {
-        await this.plugin.store.setActiveKB(kbId);
-        this.plugin.store.setExpanded(kbId, node.key, true);
-        await this.plugin.activateSidebarView();
+      item.addEventListener("click", () => {
+        void (async () => {
+          await this.plugin.store.setActiveKB(kbId);
+          this.plugin.store.setExpanded(kbId, node.key, true);
+          await this.plugin.activateSidebarView();
+        })();
       });
     }
 
@@ -186,14 +188,16 @@ export class TocBlockRenderChild extends MarkdownRenderChild {
         });
       }
 
-      card.addEventListener("click", async () => {
-        if (node.filePath) {
-          await this.plugin.operations.openDocument(node.filePath);
-        } else {
-          await this.plugin.store.setActiveKB(kbId);
-          this.plugin.store.setExpanded(kbId, node.key, true);
-          await this.plugin.activateSidebarView();
-        }
+      card.addEventListener("click", () => {
+        void (async () => {
+          if (node.filePath) {
+            await this.plugin.operations.openDocument(node.filePath);
+          } else {
+            await this.plugin.store.setActiveKB(kbId);
+            this.plugin.store.setExpanded(kbId, node.key, true);
+            await this.plugin.activateSidebarView();
+          }
+        })();
       });
     }
   }

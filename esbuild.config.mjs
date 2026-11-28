@@ -1,6 +1,6 @@
 import esbuild from "esbuild";
 import process from "process";
-import builtins from "builtin-modules";
+import { builtinModules } from "node:module";
 import fs from "fs";
 import path from "path";
 
@@ -20,7 +20,7 @@ function syncPluginAssets() {
   }
 
   const explicitDir = process.env.OBSIDIAN_PLUGIN_DIR;
-  const defaultTestVaultDir = path.resolve("test-vault/.obsidian/plugins/obsidian-yuque-kb");
+  const defaultTestVaultDir = path.resolve("test-vault/.obsidian/plugins/yuque-kb");
   const testVaultExists = fs.existsSync(path.resolve("test-vault"));
 
   const targetDir = explicitDir
@@ -73,7 +73,7 @@ const context = await esbuild.context({
     "@lezer/common",
     "@lezer/highlight",
     "@lezer/lr",
-    ...builtins
+    ...builtinModules
   ],
   format: "cjs",
   target: "es2020",

@@ -84,7 +84,7 @@ export class ReadingNavInjector {
     snapshot: KBSnapshot,
     currentNode: KBTreeNode
   ): void {
-    const existing = contentEl.querySelector(`:scope > .${BREADCRUMB_CLS}`) as HTMLElement | null;
+    const existing = contentEl.querySelector<HTMLElement>(`:scope > .${BREADCRUMB_CLS}`);
 
     if (!this.plugin.registry.settings.showBreadcrumbBar) {
       existing?.remove();
@@ -102,8 +102,7 @@ export class ReadingNavInjector {
 
     existing?.remove();
 
-    const bar = document.createElement("div");
-    bar.addClass(BREADCRUMB_CLS);
+    const bar = createDiv({ cls: BREADCRUMB_CLS });
     bar.dataset.ykbSig = sig;
 
     const trail = bar.createDiv({ cls: "ykb-bc-trail" });
@@ -134,14 +133,16 @@ export class ReadingNavInjector {
           cls: "ykb-bc-item",
           text: crumb.name
         });
-        btn.addEventListener("click", async () => {
-          if (crumb.filePath) {
-            await this.plugin.operations.openDocument(crumb.filePath);
-          } else {
-            await this.plugin.store.setActiveKB(snapshot.manifest.id);
-            this.plugin.store.setExpanded(snapshot.manifest.id, crumb.key, true);
-            await this.plugin.activateSidebarView();
-          }
+        btn.addEventListener("click", () => {
+          void (async () => {
+            if (crumb.filePath) {
+              await this.plugin.operations.openDocument(crumb.filePath);
+            } else {
+              await this.plugin.store.setActiveKB(snapshot.manifest.id);
+              this.plugin.store.setExpanded(snapshot.manifest.id, crumb.key, true);
+              await this.plugin.activateSidebarView();
+            }
+          })();
         });
       }
     }
@@ -174,12 +175,14 @@ export class ReadingNavInjector {
       attr: { "aria-label": "在目录树中定位", title: "在目录树中定位" }
     });
     setIcon(locateBtn, "locate-fixed");
-    locateBtn.addEventListener("click", async () => {
-      this.plugin.store.setActiveFile(currentNode.filePath);
-      await this.plugin.store.setActiveKB(snapshot.manifest.id);
-      this.plugin.store.expandAncestors(snapshot.manifest.id, currentNode.key);
-      await this.plugin.activateSidebarView();
-      this.plugin.scrollSidebarToActive();
+    locateBtn.addEventListener("click", () => {
+      void (async () => {
+        this.plugin.store.setActiveFile(currentNode.filePath);
+        await this.plugin.store.setActiveKB(snapshot.manifest.id);
+        this.plugin.store.expandAncestors(snapshot.manifest.id, currentNode.key);
+        await this.plugin.activateSidebarView();
+        this.plugin.scrollSidebarToActive();
+      })();
     });
 
     contentEl.prepend(bar);
@@ -194,7 +197,7 @@ export class ReadingNavInjector {
     const sizers = [
       contentEl.querySelector(".cm-sizer"),
       contentEl.querySelector(".markdown-preview-sizer")
-    ].filter((el): el is HTMLElement => el instanceof HTMLElement);
+    ].filter((el): el is HTMLElement => Boolean(el?.instanceOf(HTMLElement)));
 
     if (!this.plugin.registry.settings.showPrevNextFooter) {
       contentEl.querySelectorAll(`.${FOOTER_CLS}`).forEach((el) => el.remove());
@@ -210,14 +213,13 @@ export class ReadingNavInjector {
     const sig = `${snapshot.manifest.id}|${prev?.filePath ?? ""}|${next?.filePath ?? ""}`;
 
     for (const sizer of sizers) {
-      const existing = sizer.querySelector(`:scope > .${FOOTER_CLS}`) as HTMLElement | null;
+      const existing = sizer.querySelector<HTMLElement>(`:scope > .${FOOTER_CLS}`);
       if (existing && existing.dataset.ykbSig === sig) {
         continue;
       }
       existing?.remove();
 
-      const footer = document.createElement("div");
-      footer.addClass(FOOTER_CLS);
+      const footer = createDiv({ cls: FOOTER_CLS });
       footer.dataset.ykbSig = sig;
       footer.setAttr("contenteditable", "false");
 
@@ -243,8 +245,7 @@ export class ReadingNavInjector {
     targetNode: KBTreeNode,
     direction: "prev" | "next"
   ): HTMLElement {
-    const btn = document.createElement("button");
-    btn.addClass("ykb-nav-card", `is-${direction}`);
+    const btn = createEl("button", { cls: `ykb-nav-card is-${direction}` });
 
     const meta = btn.createDiv({ cls: "ykb-nav-card-label" });
     if (direction === "prev") {

@@ -48,4 +48,4 @@ jobs:
             main.js
             manifest.json
             styles.css
-            dist/obsidian-yuque-kb-*.zip
+            dist/*.zip

@@ -30,6 +30,7 @@ export default class YuqueKBPlugin extends Plugin {
   assetManager!: AssetManagerService;
   importer!: LakebookImporterService;
   readingNav!: ReadingNavInjector;
+  private readonly trackedDocs = new Set<Document>();
 
   async onload(): Promise<void> {
     this.registry = new KBRegistryService(this);
@@ -47,8 +48,22 @@ export default class YuqueKBPlugin extends Plugin {
     );
     this.readingNav = new ReadingNavInjector(this);
 
+    this.trackedDocs.add(this.app.workspace.containerEl.doc);
     this.syncHideMetaBodyClass();
     this.syncHideAssetsBodyClass();
+
+    this.registerEvent(
+      this.app.workspace.on("window-open", (_win, windowObj) => {
+        this.trackedDocs.add(windowObj.document);
+        this.syncBodyClassesForDoc(windowObj.document);
+      })
+    );
+    this.registerEvent(
+      this.app.workspace.on("window-close", (_win, windowObj) => {
+        this.clearBodyClassesForDoc(windowObj.document);
+        this.trackedDocs.delete(windowObj.document);
+      })
+    );
 
     this.registerView(VIEW_TYPE_KB_SIDEBAR, (leaf) => new KBSidebarView(leaf, this));
     this.registerView(VIEW_TYPE_KB_SHELF, (leaf) => new KBShelfView(leaf, this));
@@ -76,23 +91,31 @@ export default class YuqueKBPlugin extends Plugin {
   onunload(): void {
     this.readingNav?.destroy();
     this.store?.clearTimers();
-    document.body.removeClass("ykb-hide-meta");
-    document.body.removeClass("ykb-hide-assets");
+    for (const doc of this.trackedDocs) {
+      this.clearBodyClassesForDoc(doc);
+    }
+    this.trackedDocs.clear();
+  }
+
+  private syncBodyClassesForDoc(doc: Document): void {
+    doc.body.toggleClass("ykb-hide-meta", this.registry.settings.hideMetaFileInExplorer);
+    doc.body.toggleClass("ykb-hide-assets", this.registry.settings.hideAssetsInExplorer);
+  }
+
+  private clearBodyClassesForDoc(doc: Document): void {
+    doc.body.removeClass("ykb-hide-meta");
+    doc.body.removeClass("ykb-hide-assets");
   }
 
   syncHideMetaBodyClass(): void {
-    if (this.registry.settings.hideMetaFileInExplorer) {
-      document.body.addClass("ykb-hide-meta");
-    } else {
-      document.body.removeClass("ykb-hide-meta");
+    for (const doc of this.trackedDocs) {
+      doc.body.toggleClass("ykb-hide-meta", this.registry.settings.hideMetaFileInExplorer);
     }
   }
 
   syncHideAssetsBodyClass(): void {
-    if (this.registry.settings.hideAssetsInExplorer) {
-      document.body.addClass("ykb-hide-assets");
-    } else {
-      document.body.removeClass("ykb-hide-assets");
+    for (const doc of this.trackedDocs) {
+      doc.body.toggleClass("ykb-hide-assets", this.registry.settings.hideAssetsInExplorer);
     }
   }
 
@@ -168,9 +191,11 @@ export default class YuqueKBPlugin extends Plugin {
           new Notice("请先创建或注册一个知识库");
           return;
         }
-        new QuickSwitchKBModal(this.app, snapshots, async (id) => {
-          await this.store.setActiveKB(id);
-          await this.activateSidebarView();
+        new QuickSwitchKBModal(this.app, snapshots, (id) => {
+          void (async () => {
+            await this.store.setActiveKB(id);
+            await this.activateSidebarView();
+          })();
         }).open();
       }
     });

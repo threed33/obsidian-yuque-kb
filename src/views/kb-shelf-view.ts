@@ -120,7 +120,7 @@ export class KBShelfView extends ItemView {
 
     if (allSnapshots.length === 0) {
       const empty = this.gridRootEl.createDiv({ cls: "ykb-empty-state" });
-      empty.createEl("div", { cls: "ykb-empty-title", text: "书架空空如也" });
+      empty.createDiv({ cls: "ykb-empty-title", text: "书架空空如也" });
       empty.createEl("p", {
         cls: "ykb-empty-desc",
         text: "创建一个全新的语雀式知识库，或将 Vault 内已有的文件夹直接注册为知识库。"
@@ -199,14 +199,16 @@ export class KBShelfView extends ItemView {
     });
     if (snap.registration.pinned) pinBtn.addClass("is-pinned");
     setIcon(pinBtn, "pin");
-    pinBtn.addEventListener("click", async (e) => {
+    pinBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const reg = this.plugin.registry.getRegistration(snap.manifest.id);
-      if (reg) {
-        reg.pinned = !reg.pinned;
-        await this.plugin.registry.saveSettings();
-        await this.plugin.store.refreshKB(snap.manifest.id);
-      }
+      void (async () => {
+        const reg = this.plugin.registry.getRegistration(snap.manifest.id);
+        if (reg) {
+          reg.pinned = !reg.pinned;
+          await this.plugin.registry.saveSettings();
+          await this.plugin.store.refreshKB(snap.manifest.id);
+        }
+      })();
     });
 
     const editBtn = coverActions.createEl("button", {
@@ -249,10 +251,12 @@ export class KBShelfView extends ItemView {
       text: snap.registration.rootPath
     });
 
-    card.addEventListener("click", async () => {
-      await this.plugin.store.setActiveKB(snap.manifest.id);
-      await this.plugin.activateSidebarView();
-      await this.plugin.openKBHomeView(snap.manifest.id);
+    card.addEventListener("click", () => {
+      void (async () => {
+        await this.plugin.store.setActiveKB(snap.manifest.id);
+        await this.plugin.activateSidebarView();
+        await this.plugin.openKBHomeView(snap.manifest.id);
+      })();
     });
   }
 

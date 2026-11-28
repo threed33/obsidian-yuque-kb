@@ -138,14 +138,14 @@ export class KBSidebarView extends ItemView {
       this.rootDropZoneEl.removeClass("is-drag-over");
     });
 
-    this.rootDropZoneEl.addEventListener("drop", async (e) => {
+    this.rootDropZoneEl.addEventListener("drop", (e) => {
       e.preventDefault();
       this.rootDropZoneEl.removeClass("is-drag-over");
       const snapshot = this.plugin.store.getActiveSnapshot();
       const sourceKey = this.draggedKey;
       this.endDragState();
       if (snapshot && sourceKey) {
-        await this.plugin.operations.moveNodeToRoot(snapshot.manifest.id, sourceKey);
+        void this.plugin.operations.moveNodeToRoot(snapshot.manifest.id, sourceKey);
       }
     });
   }
@@ -295,8 +295,8 @@ export class KBSidebarView extends ItemView {
           .setTitle("快速切换知识库...")
           .setIcon("search")
           .onClick(() => {
-            new QuickSwitchKBModal(this.app, allSnaps, async (id) => {
-              await this.plugin.store.setActiveKB(id);
+            new QuickSwitchKBModal(this.app, allSnaps, (id) => {
+              void this.plugin.store.setActiveKB(id);
             }).open();
           });
       });
@@ -363,7 +363,7 @@ export class KBSidebarView extends ItemView {
     if (!snapshot) {
       this.searchWrapEl.hide();
       const empty = this.treeContainerEl.createDiv({ cls: "ykb-empty-state" });
-      empty.createEl("div", {
+      empty.createDiv({
         cls: "ykb-empty-title",
         text: "还没有语雀风格知识库"
       });
@@ -400,7 +400,7 @@ export class KBSidebarView extends ItemView {
 
     if (snapshot.roots.length === 0) {
       const empty = this.treeContainerEl.createDiv({ cls: "ykb-empty-state" });
-      empty.createEl("div", {
+      empty.createDiv({
         cls: "ykb-empty-title",
         text: `「${snapshot.manifest.title}」还是空的`
       });
@@ -666,14 +666,14 @@ export class KBSidebarView extends ItemView {
       }
     });
 
-    row.addEventListener("drop", async (e) => {
+    row.addEventListener("drop", (e) => {
       e.preventDefault();
       e.stopPropagation();
       const sourceKey = this.draggedKey;
       const dropPos = this.activeDropTarget?.key === node.key ? this.activeDropTarget.position : "inside";
       this.endDragState();
       if (!sourceKey || sourceKey === node.key) return;
-      await this.plugin.operations.moveNode(kbId, sourceKey, node.key, dropPos);
+      void this.plugin.operations.moveNode(kbId, sourceKey, node.key, dropPos);
     });
   }
 
@@ -889,7 +889,7 @@ export class KBSidebarView extends ItemView {
   scrollActiveIntoView(): void {
     window.setTimeout(() => {
       const active = this.treeContainerEl?.querySelector(".ykb-tree-row.is-active");
-      if (active instanceof HTMLElement) {
+      if (active?.instanceOf(HTMLElement)) {
         active.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
     }, 30);
@@ -940,10 +940,12 @@ export class KBSidebarView extends ItemView {
 
     const toRootBtn = btns.createEl("button", { text: "移至根目录" });
     toRootBtn.disabled = this.selectedKeys.size === 0;
-    toRootBtn.addEventListener("click", async () => {
-      await this.plugin.operations.batchMoveToRoot(kbId, this.selectedKeys);
-      this.selectedKeys.clear();
-      this.render();
+    toRootBtn.addEventListener("click", () => {
+      void (async () => {
+        await this.plugin.operations.batchMoveToRoot(kbId, this.selectedKeys);
+        this.selectedKeys.clear();
+        this.render();
+      })();
     });
 
     const otherKBs = this.plugin.store
@@ -953,10 +955,12 @@ export class KBSidebarView extends ItemView {
       const moveKbBtn = btns.createEl("button", { text: "移至他库" });
       moveKbBtn.disabled = this.selectedKeys.size === 0;
       moveKbBtn.addEventListener("click", () => {
-        new TargetKBSuggestModal(this.app, otherKBs, async (targetKbId) => {
-          await this.plugin.operations.batchMoveToAnotherKB(kbId, this.selectedKeys, targetKbId);
-          this.selectedKeys.clear();
-          this.render();
+        new TargetKBSuggestModal(this.app, otherKBs, (targetKbId) => {
+          void (async () => {
+            await this.plugin.operations.batchMoveToAnotherKB(kbId, this.selectedKeys, targetKbId);
+            this.selectedKeys.clear();
+            this.render();
+          })();
         }).open();
       });
     }

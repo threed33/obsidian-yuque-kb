@@ -1,4 +1,19 @@
-const INVALID_FILENAME_CHARS = /[\\/:*?"<>|\x00-\x1f]/;
+const INVALID_FILENAME_CHARS = /[\\/:*?"<>|]/;
+
+function hasControlChar(input: string): boolean {
+  for (let i = 0; i < input.length; i++) {
+    if (input.charCodeAt(i) <= 0x1f) return true;
+  }
+  return false;
+}
+
+function replaceControlChars(input: string, replacement: string): string {
+  let out = "";
+  for (let i = 0; i < input.length; i++) {
+    out += input.charCodeAt(i) <= 0x1f ? replacement : input[i];
+  }
+  return out;
+}
 
 /**
  * Normalize path separators to forward slashes and trim leading/trailing slashes.
@@ -89,7 +104,7 @@ export function isInvalidFileName(name: string, metaFileName = "_kb.json"): bool
     if (!trimmed) return true;
   }
   if (trimmed === "." || trimmed === "..") return true;
-  if (INVALID_FILENAME_CHARS.test(trimmed)) return true;
+  if (INVALID_FILENAME_CHARS.test(trimmed) || hasControlChar(trimmed)) return true;
   if (trimmed.endsWith(".")) return true;
 
   const lower = trimmed.toLowerCase();
@@ -105,8 +120,8 @@ export function isInvalidFileName(name: string, metaFileName = "_kb.json"): bool
  * Sanitize arbitrary title text into a valid file/folder base name.
  */
 export function sanitizeFileName(name: string): string {
-  const cleaned = name
-    .replace(/[\\/:*?"<>|\x00-\x1f]/g, "-")
+  const cleaned = replaceControlChars(name, "-")
+    .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^\.+/, "")

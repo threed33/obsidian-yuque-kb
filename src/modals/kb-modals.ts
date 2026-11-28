@@ -228,9 +228,11 @@ export class ConfirmModal extends Modal {
       text: this.confirmText,
       cls: "mod-warning"
     });
-    confirmBtn.addEventListener("click", async () => {
-      await this.onConfirm();
-      this.close();
+    confirmBtn.addEventListener("click", () => {
+      void (async () => {
+        await this.onConfirm();
+        this.close();
+      })();
     });
   }
 
@@ -391,27 +393,29 @@ export class CreateKBModal extends Modal {
       text: this.mode === "new" ? "创建知识库" : "注册知识库",
       cls: "mod-cta"
     });
-    createBtn.addEventListener("click", async () => {
-      try {
-        if (this.mode === "new" && !this.title.trim()) {
-          throw new Error("请输入知识库名称");
+    createBtn.addEventListener("click", () => {
+      void (async () => {
+        try {
+          if (this.mode === "new" && !this.title.trim()) {
+            throw new Error("请输入知识库名称");
+          }
+          if (this.mode === "existing" && !this.folderPath.trim()) {
+            throw new Error("请选择要注册的文件夹路径");
+          }
+          await this.onSubmit({
+            mode: this.mode,
+            folderPath: this.folderPath,
+            title: this.title,
+            description: this.description,
+            icon: this.icon || "book-open",
+            cover: this.cover.trim() || "gradient-emerald"
+          });
+          this.close();
+        } catch (err) {
+          errorEl.setText(err instanceof Error ? err.message : String(err));
+          errorEl.show();
         }
-        if (this.mode === "existing" && !this.folderPath.trim()) {
-          throw new Error("请选择要注册的文件夹路径");
-        }
-        await this.onSubmit({
-          mode: this.mode,
-          folderPath: this.folderPath,
-          title: this.title,
-          description: this.description,
-          icon: this.icon || "book-open",
-          cover: this.cover.trim() || "gradient-emerald"
-        });
-        this.close();
-      } catch (err) {
-        errorEl.setText(err instanceof Error ? err.message : String(err));
-        errorEl.show();
-      }
+      })();
     });
   }
 
@@ -511,15 +515,17 @@ export class EditKBModal extends Modal {
     rightGroup.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
     rightGroup
       .createEl("button", { text: "保存", cls: "mod-cta" })
-      .addEventListener("click", async () => {
-        await this.onSave({
-          title: this.title.trim() || this.snapshot.manifest.title,
-          description: this.description.trim(),
-          icon: this.icon.trim() || "book-open",
-          cover: this.cover.trim() || "gradient-emerald",
-          pinned: this.pinned
-        });
-        this.close();
+      .addEventListener("click", () => {
+        void (async () => {
+          await this.onSave({
+            title: this.title.trim() || this.snapshot.manifest.title,
+            description: this.description.trim(),
+            icon: this.icon.trim() || "book-open",
+            cover: this.cover.trim() || "gradient-emerald",
+            pinned: this.pinned
+          });
+          this.close();
+        })();
       });
   }
 
@@ -605,21 +611,25 @@ export class NodeAppearanceModal extends Modal {
     const footer = contentEl.createDiv({ cls: "ykb-modal-footer ykb-modal-footer-split" });
     footer
       .createEl("button", { text: "恢复默认" })
-      .addEventListener("click", async () => {
-        await this.onSave({ icon: undefined, color: undefined });
-        this.close();
+      .addEventListener("click", () => {
+        void (async () => {
+          await this.onSave({ icon: undefined, color: undefined });
+          this.close();
+        })();
       });
 
     const right = footer.createDiv({ cls: "ykb-modal-footer-right" });
     right.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
     right
       .createEl("button", { text: "保存", cls: "mod-cta" })
-      .addEventListener("click", async () => {
-        await this.onSave({
-          icon: this.icon.trim() || undefined,
-          color: this.color.trim() || undefined
-        });
-        this.close();
+      .addEventListener("click", () => {
+        void (async () => {
+          await this.onSave({
+            icon: this.icon.trim() || undefined,
+            color: this.color.trim() || undefined
+          });
+          this.close();
+        })();
       });
   }
 
@@ -765,12 +775,14 @@ export class OrphanAssetsModal extends Modal {
       cls: "mod-warning"
     });
     trashBtn.disabled = this.selectedPaths.size === 0;
-    trashBtn.addEventListener("click", async () => {
-      if (this.selectedPaths.size === 0) return;
-      trashBtn.disabled = true;
-      const count = await this.onTrash(Array.from(this.selectedPaths));
-      new Notice(`已将 ${count} 个孤立附件移至回收站`);
-      this.close();
+    trashBtn.addEventListener("click", () => {
+      void (async () => {
+        if (this.selectedPaths.size === 0) return;
+        trashBtn.disabled = true;
+        const count = await this.onTrash(Array.from(this.selectedPaths));
+        new Notice(`已将 ${count} 个孤立附件移至回收站`);
+        this.close();
+      })();
     });
   }
 

@@ -169,47 +169,49 @@ export class ImportLakebookModal extends Modal {
     });
     importBtn.disabled = this.isImporting;
 
-    importBtn.addEventListener("click", async () => {
-      if (!this.plan || this.isImporting) return;
-      this.isImporting = true;
-      importBtn.disabled = true;
-      importBtn.setText("正在导入...");
-      errorEl.hide();
-      progressEl.show();
-      progressEl.setText("正在创建知识库目录...");
+    importBtn.addEventListener("click", () => {
+      void (async () => {
+        if (!this.plan || this.isImporting) return;
+        this.isImporting = true;
+        importBtn.disabled = true;
+        importBtn.setText("正在导入...");
+        errorEl.hide();
+        progressEl.show();
+        progressEl.setText("正在创建知识库目录...");
 
-      try {
-        const res = await this.plugin.importer.executeImport(this.plan, {
-          parentFolderPath: this.parentFolderPath,
-          title: this.kbTitle,
-          description: this.kbDescription,
-          cover: this.cover,
-          downloadImages: this.downloadImages,
-          onImageProgress: (p) => {
-            progressEl.setText(
-              `正在下载远程图片 (${p.completed}/${p.total}) · 成功 ${p.downloaded}，失败 ${p.failed}`
-            );
-          }
-        });
+        try {
+          const res = await this.plugin.importer.executeImport(this.plan, {
+            parentFolderPath: this.parentFolderPath,
+            title: this.kbTitle,
+            description: this.kbDescription,
+            cover: this.cover,
+            downloadImages: this.downloadImages,
+            onImageProgress: (p) => {
+              progressEl.setText(
+                `正在下载远程图片 (${p.completed}/${p.total}) · 成功 ${p.downloaded}，失败 ${p.failed}`
+              );
+            }
+          });
 
-        const imgSummary =
-          res.imageStats.downloaded > 0 || res.imageStats.failed > 0
-            ? `，本地化 ${res.imageStats.downloaded} 张图片${
-                res.imageStats.failed > 0 ? `（${res.imageStats.failed} 张失败保留原链接）` : ""
-              }`
-            : "";
-        new Notice(`导入完成：${res.docCount} 篇文档，${res.groupCount} 个分组${imgSummary}`);
-        this.close();
-        await this.plugin.activateSidebarView();
-        await this.plugin.openKBHomeView(res.kbId);
-      } catch (err) {
-        errorEl.setText(err instanceof Error ? err.message : String(err));
-        errorEl.show();
-        progressEl.hide();
-        this.isImporting = false;
-        importBtn.disabled = false;
-        importBtn.setText("开始导入");
-      }
+          const imgSummary =
+            res.imageStats.downloaded > 0 || res.imageStats.failed > 0
+              ? `，本地化 ${res.imageStats.downloaded} 张图片${
+                  res.imageStats.failed > 0 ? `（${res.imageStats.failed} 张失败保留原链接）` : ""
+                }`
+              : "";
+          new Notice(`导入完成：${res.docCount} 篇文档，${res.groupCount} 个分组${imgSummary}`);
+          this.close();
+          await this.plugin.activateSidebarView();
+          await this.plugin.openKBHomeView(res.kbId);
+        } catch (err) {
+          errorEl.setText(err instanceof Error ? err.message : String(err));
+          errorEl.show();
+          progressEl.hide();
+          this.isImporting = false;
+          importBtn.disabled = false;
+          importBtn.setText("开始导入");
+        }
+      })();
     });
   }
 

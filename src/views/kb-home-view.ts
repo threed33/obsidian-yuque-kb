@@ -279,9 +279,11 @@ export class KBHomeView extends ItemView {
       attr: { "aria-label": "在侧边栏打开", title: "在侧边栏打开" }
     });
     setIcon(sidebarBtn, "panel-left");
-    sidebarBtn.addEventListener("click", async () => {
-      await this.plugin.store.setActiveKB(snap.manifest.id);
-      await this.plugin.activateSidebarView();
+    sidebarBtn.addEventListener("click", () => {
+      void (async () => {
+        await this.plugin.store.setActiveKB(snap.manifest.id);
+        await this.plugin.activateSidebarView();
+      })();
     });
 
     const localizeBtn = actions.createEl("button", {
@@ -339,7 +341,7 @@ export class KBHomeView extends ItemView {
     this.heroEl.empty();
     if (!snap) {
       const empty = this.heroEl.createDiv({ cls: "ykb-empty-state" });
-      empty.createEl("div", { cls: "ykb-empty-title", text: "知识库不存在或已被移除" });
+      empty.createDiv({ cls: "ykb-empty-title", text: "知识库不存在或已被移除" });
       empty
         .createEl("button", { text: "返回知识库书架", cls: "mod-cta" })
         .addEventListener("click", () => void this.plugin.openKBShelfView());
@@ -378,7 +380,7 @@ export class KBHomeView extends ItemView {
     const recentDocs = getRecentDocs(snap.roots, 4);
     if (recentDocs.length === 0) return;
 
-    this.recentEl.createEl("div", { cls: "ykb-home-subhead", text: "最近更新" });
+    this.recentEl.createDiv({ cls: "ykb-home-subhead", text: "最近更新" });
     const list = this.recentEl.createDiv({ cls: "ykb-home-recent-grid" });
 
     for (const doc of recentDocs) {
@@ -652,7 +654,7 @@ export class KBHomeView extends ItemView {
       }
     });
 
-    row.addEventListener("drop", async (e) => {
+    row.addEventListener("drop", (e) => {
       e.preventDefault();
       e.stopPropagation();
       const sourceKey = this.draggedKey;
@@ -660,7 +662,7 @@ export class KBHomeView extends ItemView {
       this.draggedKey = null;
       this.clearDropIndicator();
       if (sourceKey && sourceKey !== node.key) {
-        await this.plugin.operations.moveNode(kbId, sourceKey, node.key, dropPos);
+        void this.plugin.operations.moveNode(kbId, sourceKey, node.key, dropPos);
       }
     });
   }
