@@ -74,7 +74,7 @@ title: 本章导航     # 可选：自定义标题
 
 ### 方式三：手动安装
 
-1. 从 [最新 GitHub Release](https://github.com/threed33/obsidian-yuque-kb/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`（或 `yuque-kb-<version>.zip`）。
+1. 从 [最新 GitHub Release](https://github.com/threed33/obsidian-yuque-kb/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`。
 2. 将上述 3 个文件放入 `<你的Vault>/.obsidian/plugins/yuque-kb/` 目录。
 3. 重载 Obsidian 并在 **设置 → 第三方插件** 中启用 **Yuque Knowledge Base**。
 

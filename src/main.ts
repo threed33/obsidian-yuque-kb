@@ -446,18 +446,15 @@ export default class YuqueKBPlugin extends Plugin {
       return out;
     };
 
-    const handleEditorImages = (
-      evt: { defaultPrevented: boolean; preventDefault: () => void },
+    const archiveEditorImages = (
       editor: Editor,
       docFile: TFile | null | undefined,
       images: File[]
-    ) => {
-      if (evt.defaultPrevented || !this.registry.settings.autoArchivePastedImages) return;
-      if (!docFile || images.length === 0) return;
+    ): boolean => {
+      if (!docFile || images.length === 0) return false;
       const match = this.store.findKBByFilePath(docFile.path);
-      if (!match) return;
+      if (!match) return false;
 
-      evt.preventDefault();
       void (async () => {
         const links: string[] = [];
         for (const img of images) {
@@ -476,19 +473,26 @@ export default class YuqueKBPlugin extends Plugin {
           editor.replaceSelection(`${links.join("\n")}\n`);
         }
       })();
+      return true;
     };
 
     this.registerEvent(
       this.app.workspace.on("editor-paste", (evt, editor, info) => {
+        if (evt.defaultPrevented || !this.registry.settings.autoArchivePastedImages) return;
         const imgs = extractImages(evt.clipboardData?.files, evt.clipboardData?.items);
-        handleEditorImages(evt, editor, info.file, imgs);
+        if (archiveEditorImages(editor, info.file, imgs)) {
+          evt.preventDefault();
+        }
       })
     );
 
     this.registerEvent(
       this.app.workspace.on("editor-drop", (evt, editor, info) => {
+        if (evt.defaultPrevented || !this.registry.settings.autoArchivePastedImages) return;
         const imgs = extractImages(evt.dataTransfer?.files, evt.dataTransfer?.items);
-        handleEditorImages(evt, editor, info.file, imgs);
+        if (archiveEditorImages(editor, info.file, imgs)) {
+          evt.preventDefault();
+        }
       })
     );
 

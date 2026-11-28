@@ -103,11 +103,11 @@
   height: 13px;
 }
 
-.ykb-search-input {
+.ykb-search-box input.ykb-search-input {
   width: 100%;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   padding: 5px 2px;
   font-size: var(--font-ui-small);
   color: var(--text-normal);
@@ -621,15 +621,15 @@ body.ykb-hide-meta .nav-file-title[data-path="_kb.json"] {
   opacity: 1;
 }
 
-.ykb-card-action-btn {
-  background: rgba(15, 23, 42, 0.55) !important;
-  color: #ffffff !important;
+.ykb-kb-card-actions button.clickable-icon.ykb-card-action-btn {
+  background: rgba(15, 23, 42, 0.55);
+  color: #ffffff;
   border-radius: var(--radius-s);
   padding: 4px;
 }
 
-.ykb-card-action-btn.is-pinned {
-  color: #fbbf24 !important;
+.ykb-kb-card-actions button.clickable-icon.ykb-card-action-btn.is-pinned {
+  color: #fbbf24;
 }
 
 .ykb-kb-card-badge {
@@ -1349,28 +1349,34 @@ body.ykb-hide-meta .nav-file-title[data-path="_kb.json"] {
 /* =========================================================
    Phase 3: Node Icon Colors, Batch Select, Undo & Lakebook
    ========================================================= */
-.ykb-color-blue {
-  color: #3b82f6 !important;
+.ykb-row-icon.ykb-color-blue,
+.ykb-recent-icon.ykb-color-blue {
+  color: #3b82f6;
 }
 
-.ykb-color-emerald {
-  color: #10b981 !important;
+.ykb-row-icon.ykb-color-emerald,
+.ykb-recent-icon.ykb-color-emerald {
+  color: #10b981;
 }
 
-.ykb-color-violet {
-  color: #8b5cf6 !important;
+.ykb-row-icon.ykb-color-violet,
+.ykb-recent-icon.ykb-color-violet {
+  color: #8b5cf6;
 }
 
-.ykb-color-amber {
-  color: #f59e0b !important;
+.ykb-row-icon.ykb-color-amber,
+.ykb-recent-icon.ykb-color-amber {
+  color: #f59e0b;
 }
 
-.ykb-color-rose {
-  color: #f43f5e !important;
+.ykb-row-icon.ykb-color-rose,
+.ykb-recent-icon.ykb-color-rose {
+  color: #f43f5e;
 }
 
-.ykb-color-slate {
-  color: #64748b !important;
+.ykb-row-icon.ykb-color-slate,
+.ykb-recent-icon.ykb-color-slate {
+  color: #64748b;
 }
 
 .ykb-toolbar-btn.is-active {

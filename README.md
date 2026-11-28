@@ -75,7 +75,7 @@ title: Contents    # Optional custom heading
 
 ### Manual Installation
 
-1. Download `main.js`, `manifest.json`, and `styles.css` (or `yuque-kb-<version>.zip`) from the [latest GitHub Release](https://github.com/threed33/obsidian-yuque-kb/releases/latest).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://github.com/threed33/obsidian-yuque-kb/releases/latest).
 2. Place `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/yuque-kb/`.
 3. Reload Obsidian and enable **Yuque Knowledge Base** under **Settings → Community plugins**.
 

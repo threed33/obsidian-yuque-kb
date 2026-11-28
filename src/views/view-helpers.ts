@@ -27,7 +27,8 @@ export function applyCoverVisual(app: App, coverEl: HTMLElement, cover?: string)
   for (const preset of COVER_PRESETS) {
     coverEl.removeClass(`ykb-cover-${preset.key}`);
   }
-  coverEl.style.backgroundImage = "";
+  coverEl.removeClass("ykb-cover-image");
+  coverEl.setCssStyles({ backgroundImage: "" });
 
   const value = (cover ?? "").trim() || "gradient-emerald";
   if (PRESET_SET.has(value)) {
@@ -38,7 +39,7 @@ export function applyCoverVisual(app: App, coverEl: HTMLElement, cover?: string)
   const file = app.vault.getAbstractFileByPath(normalizePath(value));
   if (file instanceof TFile) {
     const resourceUrl = app.vault.adapter.getResourcePath(file.path);
-    coverEl.style.backgroundImage = `url("${resourceUrl}")`;
+    coverEl.setCssStyles({ backgroundImage: `url("${resourceUrl}")` });
     coverEl.addClass("ykb-cover-image");
     return;
   }

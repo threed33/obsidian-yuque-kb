@@ -1,6 +1,6 @@
 {
   "name": "yuque-kb",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Manage local-first Yuque-style knowledge bases with isolated sidebars, nested doc-as-folder hierarchy, manual ordering, and .lakebook import.",
   "main": "main.js",
   "scripts": {
